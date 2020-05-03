@@ -1,13 +1,13 @@
 <?php
 /*
 Plugin Name: Taxonomy Term Widget
-Plugin URI: http://www.codersantosh.com
+Plugin URI: https://www.addonspress.com/wordpress-plugins/taxonomy-term-widget/
 Description: Add advanced widget to your wordpress blog,like an extension of Categories widget
-Version: 2.2
-Author: CoderSantosh
-Author URI: http://codersantosh.com
+Version: 2.3
+Author: addonspress
+Author URI: https://www.addonspress.com/
 License: GPL
-Copyright: CoderSantosh (Santosh Kunwar)
+Copyright: Acme Information Technology
 */
 /*Make sure we don't expose any info if called directly*/
 if ( !function_exists( 'add_action' ) ) {
