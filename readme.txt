@@ -2,8 +2,8 @@
 Contributors: addonspress, acmeit, codersantosh
 Tags: Categories widget, Terms Widget, Custom taxonomy widget, Wordpress taxonomy term widget, taxonomy, terms, widget
 Requires at least: 3.0
-Tested up to: 5.4.1
-Stable tag: 2.3
+Tested up to: 5.7.1
+Stable tag: 2.3.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl.html
 
@@ -35,7 +35,10 @@ Have fun!!!
 
 == Changelog ==
 
-= 1.0.1 – 2020-05-03 =
+= 2.3.1 – 2020-05-03 =
+* Updated : Latest version test
+
+= 2.3 – 2020-05-03 =
 * Updated : Latest version test
 * Added : Contributor
 
