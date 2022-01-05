@@ -1,22 +1,22 @@
 === Taxonomy Term Widget ===
 Contributors: addonspress, acmeit, codersantosh
-Tags: Categories widget, Terms Widget, Custom taxonomy widget, Wordpress taxonomy term widget, taxonomy, terms, widget
+Tags: Categories widget, Terms Widget, Custom taxonomy widget, WordPress taxonomy term widget, taxonomy, terms, widget
 Requires at least: 3.0
-Tested up to: 5.7.1
-Stable tag: 2.3.1
+Tested up to: 5.8.2
+Stable tag: 2.3.2
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl.html
 
-Add advanced widget to your wordpress blog,like an extension of Categories widget.
+Add an advanced widget to your WordPress blog, like an extension of the Categories widget.
 
 == Description ==
 
-If you have already familiar with Categories widget, then You are already familiar with it too.
-It just let you choose any taxonomy you have in your blog, for example Tags, You custom taxonomy ( Eg: Location, Product Categories, Product Tags etc... ).
+If you have already familiar with the Categories widget, then You are already familiar with it too.
+It just lets you choose any taxonomy you have in your blog, for example, Tags, custom taxonomy ( Eg: Location, Product Categories, Product Tags etc... ).
 
 == Installation ==
 
-1. Login to admin panel,Go to Plugins => Add New.
+1. log in to admin panel, Go to Plugins => Add New.
 2. Search for "Taxonomy Term Widget" and install it.
 3. Once you install it, activate it
 4. Go to Appearance => Widgets, Taxonomy Term Widget is waiting for you
@@ -34,6 +34,9 @@ Have fun!!!
 1. Taxonomy Term Widget Admin Panel.
 
 == Changelog ==
+
+= 2.3.2 – 2021-01-05 =
+* Updated : Latest version test
 
 = 2.3.1 – 2020-05-03 =
 * Updated : Latest version test
