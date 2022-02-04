@@ -3,7 +3,7 @@
 Plugin Name: Taxonomy Term Widget
 Plugin URI: https://www.addonspress.com/wordpress-plugins/taxonomy-term-widget/
 Description: Add an advanced widget to your WordPress blog,like an extension of the Categories widget
-Version: 2.3.2
+Version: 2.3.3
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPL
