@@ -3,17 +3,38 @@
 Plugin Name: Taxonomy Term Widget
 Plugin URI: https://www.addonspress.com/wordpress-plugins/taxonomy-term-widget/
 Description: Add an advanced widget to your WordPress blog,like an extension of the Categories widget
-Version: 2.3.5
+Version: 2.3.6
 Author: addonspress
 Author URI: https://www.addonspress.com/
-License: GPL
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Requires at least: 6.5
+Requires PHP: 7.2
+Text Domain: coder_taxonomy_term_domain
+Domain Path: /languages
 Copyright: Acme Information Technology
 */
 /*Make sure we don't expose any info if called directly*/
-if ( ! function_exists( 'add_action' ) ) {
-	echo 'Hi there!  I\'m just a plugin, not much I can do when called directly.';
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+if ( ! defined( 'TAXONOMY_TERM_WIDGET_VERSION' ) ) {
+	define( 'TAXONOMY_TERM_WIDGET_VERSION', '2.3.6' );
+}
+
+if ( ! function_exists( 'coder_taxonomy_term_widget_load_textdomain' ) ) {
+	/**
+	 * Load the plugin text domain.
+	 *
+	 * @since 2.3.6
+	 */
+	function coder_taxonomy_term_widget_load_textdomain() {
+		load_plugin_textdomain( 'coder_taxonomy_term_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
+}
+add_action( 'plugins_loaded', 'coder_taxonomy_term_widget_load_textdomain' );
+
 if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 	/**
 	 * Class for adding widget
@@ -32,63 +53,94 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				array( 'description' => __( 'Add advanced widget to your wordpress blog,like an extension of Categories widget', 'coder_taxonomy_term_domain' ) )
 			);
 		}
+
+		/**
+		 * Normalizes a widget instance to the full, safe shape.
+		 *
+		 * Single source of truth used by update(), form() and widget() so
+		 * legacy stored instances (missing keys, deleted taxonomies,
+		 * bogus values saved before validation existed) render with
+		 * sane defaults instead of PHP warnings or broken queries.
+		 *
+		 * @since 2.3.6
+		 *
+		 * @param mixed $instance Raw instance from storage or a form submission.
+		 * @return array Normalized instance with all 11 keys.
+		 */
+		private function normalize_instance( $instance ) {
+			$defaults = array(
+				'title'                   => '',
+				'taxonomy'                => 'category',
+				'tax_is_display_dropdown' => '',
+				'tax_is_show_posts_count' => '',
+				'tax_is_show_hierarchy'   => '',
+				'tax_hidempty'            => '',
+				'tax_orderby'             => 'NAME',
+				'tax_order'               => 'ASC',
+				'child_of'                => 0,
+				'tax_exclude'             => '',
+				'tax_firstoption'         => '',
+			);
+			if ( ! is_array( $instance ) ) {
+				$instance = array();
+			}
+			$instance = array_merge( $defaults, array_intersect_key( $instance, $defaults ) );
+
+			$normalized = $defaults;
+
+			$normalized['title'] = isset( $instance['title'] ) && is_scalar( $instance['title'] ) ? sanitize_text_field( (string) $instance['title'] ) : '';
+
+			$allowed_taxonomies = get_taxonomies( array( 'public' => true ), 'names' );
+			if ( ! is_array( $allowed_taxonomies ) ) {
+				$allowed_taxonomies = array( 'category' );
+			}
+			$allowed_taxonomies = array_diff( $allowed_taxonomies, array( 'post_format' ) );
+			$taxonomy           = isset( $instance['taxonomy'] ) && is_scalar( $instance['taxonomy'] ) ? sanitize_key( (string) $instance['taxonomy'] ) : '';
+			$normalized['taxonomy'] = in_array( $taxonomy, $allowed_taxonomies, true ) ? $taxonomy : 'category';
+
+			foreach ( array( 'tax_is_display_dropdown', 'tax_is_show_posts_count', 'tax_is_show_hierarchy', 'tax_hidempty' ) as $checkbox_key ) {
+				$normalized[ $checkbox_key ] = ! empty( $instance[ $checkbox_key ] ) ? '1' : '';
+			}
+
+			$orderby = isset( $instance['tax_orderby'] ) && is_scalar( $instance['tax_orderby'] ) ? strtoupper( sanitize_text_field( (string) $instance['tax_orderby'] ) ) : '';
+			$normalized['tax_orderby'] = in_array( $orderby, array( 'ID', 'NAME', 'SLUG', 'COUNT' ), true ) ? $orderby : 'NAME';
+
+			$order = isset( $instance['tax_order'] ) && is_scalar( $instance['tax_order'] ) ? strtoupper( sanitize_text_field( (string) $instance['tax_order'] ) ) : '';
+			$normalized['tax_order'] = in_array( $order, array( 'ASC', 'DESC' ), true ) ? $order : 'ASC';
+
+			$normalized['child_of'] = isset( $instance['child_of'] ) && is_scalar( $instance['child_of'] ) ? absint( $instance['child_of'] ) : 0;
+
+			$exclude_ids = array();
+			if ( isset( $instance['tax_exclude'] ) && is_scalar( $instance['tax_exclude'] ) ) {
+				foreach ( explode( ',', (string) $instance['tax_exclude'] ) as $exclude_item ) {
+					$exclude_id = intval( trim( $exclude_item ) );
+					if ( $exclude_id > 0 && ! in_array( $exclude_id, $exclude_ids, true ) ) {
+						$exclude_ids[] = $exclude_id;
+					}
+				}
+			}
+			$normalized['tax_exclude'] = implode( ',', $exclude_ids );
+
+			$normalized['tax_firstoption'] = isset( $instance['tax_firstoption'] ) && is_scalar( $instance['tax_firstoption'] ) ? sanitize_text_field( (string) $instance['tax_firstoption'] ) : '';
+
+			return $normalized;
+		}
+
 		/*Widget Backend*/
 		public function form( $instance ) {
-			if ( isset( $instance['title'] ) ) {
-				$title = $instance['title'];
-			} else {
-				$title = __( 'New title', 'coder_taxonomy_term_domain' );
-			}
-			if ( isset( $instance['taxonomy'] ) ) {
-				$selected_taxonomy = $instance['taxonomy'];
-			} else {
-				$selected_taxonomy = '';
-			}
-			if ( isset( $instance['tax_is_display_dropdown'] ) ) {
-				$tax_is_display_dropdown = $instance['tax_is_display_dropdown'];
-			} else {
-				$tax_is_display_dropdown = '';
-			}
-			if ( isset( $instance['tax_is_show_posts_count'] ) ) {
-				$tax_is_show_posts_count = $instance['tax_is_show_posts_count'];
-			} else {
-				$tax_is_show_posts_count = '';
-			}
-			if ( isset( $instance['tax_is_show_hierarchy'] ) ) {
-				$tax_is_show_hierarchy = $instance['tax_is_show_hierarchy'];
-			} else {
-				$tax_is_show_hierarchy = '';
-			}
-			if ( isset( $instance['tax_orderby'] ) ) {
-				$tax_orderby = $instance['tax_orderby'];
-			} else {
-				$tax_orderby = '';
-			}
-			if ( isset( $instance['tax_order'] ) ) {
-				$tax_order = $instance['tax_order'];
-			} else {
-				$tax_order = '';
-			}
-			if ( isset( $instance['child_of'] ) ) {
-				$child_of = $instance['child_of'];
-			} else {
-				$child_of = '';
-			}
-			if ( isset( $instance['tax_exclude'] ) ) {
-				$tax_exclude = $instance['tax_exclude'];
-			} else {
-				$tax_exclude = '';
-			}
-			if ( isset( $instance['tax_hidempty'] ) ) {
-				$tax_hidempty = $instance['tax_hidempty'];
-			} else {
-				$tax_hidempty = '';
-			}
-			if ( isset( $instance['tax_firstoption'] ) ) {
-				$tax_firstoption = $instance['tax_firstoption'];
-			} else {
-				$tax_firstoption = '';
-			}
+			$instance = $this->normalize_instance( $instance );
+
+			$title                   = $instance['title'];
+			$selected_taxonomy       = $instance['taxonomy'];
+			$tax_is_display_dropdown = $instance['tax_is_display_dropdown'];
+			$tax_is_show_posts_count = $instance['tax_is_show_posts_count'];
+			$tax_is_show_hierarchy   = $instance['tax_is_show_hierarchy'];
+			$tax_orderby             = $instance['tax_orderby'];
+			$tax_order               = $instance['tax_order'];
+			$child_of                = $instance['child_of'];
+			$tax_exclude             = $instance['tax_exclude'];
+			$tax_hidempty            = $instance['tax_hidempty'];
+			$tax_firstoption         = $instance['tax_firstoption'];
 			/*Widget admin form*/
 			?>
 			<p>
@@ -107,7 +159,8 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 						if ( 'post_format' == $taxonomy->name ) {
 							continue;
 						}
-						echo '<option value="' . $taxonomy->name . '" id="' . $taxonomy->name . '"', $selected_taxonomy == $taxonomy->name ? ' selected="selected"' : '', '>', $taxonomy->labels->name, '</option>';
+						$taxonomy_label = isset( $taxonomy->labels->name ) && '' !== $taxonomy->labels->name ? $taxonomy->labels->name : $taxonomy->name;
+						echo '<option value="' . esc_attr( $taxonomy->name ) . '"', selected( $selected_taxonomy, $taxonomy->name, false ), '>', esc_html( $taxonomy_label ), '</option>';
 					}
 					?>
 				</select>
@@ -131,7 +184,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 					<?php
 					$options_orderby = array( 'ID', 'NAME', 'SLUG', 'COUNT' );
 					foreach ( $options_orderby as $option_orderby ) {
-						echo '<option value="' . $option_orderby . '" id="' . $option_orderby . '"', $tax_orderby == $option_orderby ? ' selected="selected"' : '', '>', $option_orderby, '</option>';
+						echo '<option value="' . esc_attr( $option_orderby ) . '"', selected( $tax_orderby, $option_orderby, false ), '>', esc_html( $option_orderby ), '</option>';
 					}
 					?>
 				</select>
@@ -142,7 +195,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 					<?php
 					$options_order = array( 'ASC', 'DESC' );
 					foreach ( $options_order as $option_order ) {
-						echo '<option value="' . $option_order . '" id="' . $option_order . '"', $tax_order == $option_order ? ' selected="selected"' : '', '>', $option_order, '</option>';
+						echo '<option value="' . esc_attr( $option_order ) . '"', selected( $tax_order, $option_order, false ), '>', esc_html( $option_order ), '</option>';
 					}
 					?>
 				</select>
@@ -151,13 +204,13 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				<label for="<?php echo $this->get_field_id( 'child_of' ); ?>"><?php _e( 'Enter parent term id ( Only display terms that are children of this ):', 'coder_taxonomy_term_domain' ); ?></label>
 				<input class="widefat" id="<?php echo $this->get_field_id( 'child_of' ); ?>" name="<?php echo $this->get_field_name( 'child_of' ); ?>" type="text" value="<?php echo esc_attr( $child_of ); ?>" placeholder="<?php _e( '12', 'coder_taxonomy_term_domain' ); ?>"/>
 				<br>
-				<small>Left empty for show all terms, also make sure if the term have any child. For finding id, edit term, in the address bar you will see tag_ID=3 or others number, the number is id of any term.</small>
+				<small><?php esc_html_e( 'Left empty for show all terms, also make sure if the term have any child. For finding id, edit term, in the address bar you will see tag_ID=3 or others number, the number is id of any term.', 'coder_taxonomy_term_domain' ); ?></small>
 			</p>
 			<p>
 				<label for="<?php echo $this->get_field_id( 'tax_exclude' ); ?>"><?php _e( 'Enter comma separated id/ids to exclude:', 'coder_taxonomy_term_domain' ); ?></label>
 				<input class="widefat" id="<?php echo $this->get_field_id( 'tax_exclude' ); ?>" name="<?php echo $this->get_field_name( 'tax_exclude' ); ?>" type="text" value="<?php echo esc_attr( $tax_exclude ); ?>" placeholder="<?php _e( '1,25,9', 'coder_taxonomy_term_domain' ); ?>"/>
 				<br>
-				<small>Left empty for show all terms without excluding any</small>
+				<small><?php esc_html_e( 'Left empty for show all terms without excluding any', 'coder_taxonomy_term_domain' ); ?></small>
 			</p>
 			<p>
 				<label for="<?php echo $this->get_field_id( 'tax_firstoption' ); ?>"><?php _e( 'Enter first option value to display only if you have checked- Display as dropdown', 'coder_taxonomy_term_domain' ); ?></label>
@@ -177,20 +230,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 		 * @return array
 		 */
 		public function update( $new_instance, $old_instance ) {
-			$instance                            = array();
-			$instance['title']                   = ( ! empty( $new_instance['title'] ) ) ? strip_tags( $new_instance['title'] ) : '';
-			$instance['taxonomy']                = ( ! empty( $new_instance['taxonomy'] ) ) ? strip_tags( $new_instance['taxonomy'] ) : '';
-			$instance['tax_is_display_dropdown'] = ( ! empty( $new_instance['tax_is_display_dropdown'] ) ) ? strip_tags( $new_instance['tax_is_display_dropdown'] ) : '';
-			$instance['tax_is_show_posts_count'] = ( ! empty( $new_instance['tax_is_show_posts_count'] ) ) ? strip_tags( $new_instance['tax_is_show_posts_count'] ) : '';
-			$instance['tax_is_show_hierarchy']   = ( ! empty( $new_instance['tax_is_show_hierarchy'] ) ) ? strip_tags( $new_instance['tax_is_show_hierarchy'] ) : '';
-			$instance['tax_hidempty']            = ( ! empty( $new_instance['tax_hidempty'] ) ) ? strip_tags( $new_instance['tax_hidempty'] ) : '';
-			$instance['tax_orderby']             = ( ! empty( $new_instance['tax_orderby'] ) ) ? sanitize_text_field( $new_instance['tax_orderby'] ) : '';
-			$instance['child_of']                = ( ! empty( $new_instance['child_of'] ) ) ? sanitize_text_field( $new_instance['child_of'] ) : '';
-			$instance['tax_order']               = ( ! empty( $new_instance['tax_order'] ) ) ? sanitize_text_field( $new_instance['tax_order'] ) : '';
-			$instance['tax_exclude']             = ( ! empty( $new_instance['tax_exclude'] ) ) ? sanitize_text_field( $new_instance['tax_exclude'] ) : '';
-			$instance['tax_firstoption']         = ( ! empty( $new_instance['tax_firstoption'] ) ) ? sanitize_text_field( $new_instance['tax_firstoption'] ) : '';
-
-			return $instance;
+			return $this->normalize_instance( $new_instance );
 		}
 		/**
 		 * Function to Creating widget front-end. This is where the action happens
@@ -203,63 +243,62 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 		 * @return array
 		 */
 		public function widget( $args, $instance ) {
-			$title                   = apply_filters( 'widget_title', $instance['title'] );
+			$instance = $this->normalize_instance( $instance );
+
+			$title                   = apply_filters( 'widget_title', $instance['title'], $instance, $this->id_base );
 			$taxonomy                = $instance['taxonomy'];
 			$tax_is_display_dropdown = $instance['tax_is_display_dropdown'];
 			$tax_is_show_posts_count = $instance['tax_is_show_posts_count'];
 			$tax_is_show_hierarchy   = $instance['tax_is_show_hierarchy'];
 			$tax_hidempty            = $instance['tax_hidempty'];
-			if ( empty( $tax_hidempty ) ) {
-				$tax_hidempty = 0;
-			}
-			$tax_orderby     = $instance['tax_orderby'];
-			$tax_order       = $instance['tax_order'];
-			$child_of        = $instance['child_of'];
-			$tax_exclude     = $instance['tax_exclude'];
-			$tax_firstoption = $instance['tax_firstoption'];
+			$tax_orderby             = $instance['tax_orderby'];
+			$tax_order               = $instance['tax_order'];
+			$child_of                = $instance['child_of'];
+			$tax_exclude             = $instance['tax_exclude'];
+			$tax_firstoption         = $instance['tax_firstoption'];
 			// before and after widget arguments are defined by themes
-			echo $args['before_widget'];
+			echo isset( $args['before_widget'] ) ? $args['before_widget'] : '';
 			if ( ! empty( $title ) ) {
-				echo $args['before_title'] . $title . $args['after_title'];
+				echo ( isset( $args['before_title'] ) ? $args['before_title'] : '' ) . $title . ( isset( $args['after_title'] ) ? $args['after_title'] : '' );
 			}
-			if ( $tax_is_display_dropdown == 1 ) {
+			if ( '1' === $tax_is_display_dropdown ) {
+				wp_enqueue_script( 'taxonomy-term-widget' );
+
+				$widget_key  = isset( $args['widget_id'] ) && '' !== $args['widget_id'] ? sanitize_html_class( $args['widget_id'] ) : 'taxonomy-term-widget';
+				$select_id   = $widget_key . '-coder-taxonomy';
+				$hidden_id   = $widget_key . '-coder-taxonomy-taxonomy';
 				$args1 = array(
 					'show_option_none' => $tax_firstoption,
 					'orderby'          => $tax_orderby,
 					'order'            => $tax_order,
-					'show_count'       => $tax_is_show_posts_count,
-					'hide_empty'       => $tax_hidempty,
+					'show_count'       => '1' === $tax_is_show_posts_count ? 1 : 0,
+					'hide_empty'       => '1' === $tax_hidempty ? 1 : 0,
 					'child_of'         => $child_of,
 					'exclude'          => $tax_exclude,
 					'echo'             => 1,
-					'hierarchical'     => $tax_is_show_hierarchy,
+					'hierarchical'     => '1' === $tax_is_show_hierarchy ? 1 : 0,
 					'name'             => 'coder_taxonomy',
-					'id'               => 'coder_taxonomy',
+					'id'               => $select_id,
 					'class'            => 'postform coder_taxonomy',
 					'taxonomy'         => $taxonomy,
 					'hide_if_empty'    => false,
 				);
-				?>
-				<?php
 				wp_dropdown_categories( $args1 );
-				echo "<input type='hidden' id='coder_term_widget_current_taxonomy' value='{$taxonomy}'>";
-				?>
-
-				<?php
+				echo '<input type="hidden" id="' . esc_attr( $hidden_id ) . '" class="coder-taxonomy-term-taxonomy" value="' . esc_attr( $taxonomy ) . '">';
 			} else {
 				$args2 = array(
 					'show_option_all'    => '',
 					'orderby'            => $tax_orderby,
-					'order'              => $tax_order,
+					'order'            => $tax_order,
 					'style'              => 'list',
-					'show_count'         => $tax_is_show_posts_count,
-					'hide_empty'         => $tax_hidempty,
+					'show_count'         => '1' === $tax_is_show_posts_count ? 1 : 0,
+					'hide_empty'       => '1' === $tax_hidempty ? 1 : 0,
 					'use_desc_for_title' => 1,
 					'child_of'           => $child_of,
 					'exclude'            => $tax_exclude,
-					'hierarchical'       => $tax_is_show_hierarchy,
-					'title_li'           => __( '' ),
-					'show_option_none'   => __( 'No Terms' ),
+					'hierarchical'     => '1' === $tax_is_show_hierarchy ? 1 : 0,
+					'title_li'           => '',
+					'show_option_none'   => __( 'No Terms', 'coder_taxonomy_term_domain' ),
 					'number'             => null,
 					'echo'               => 1,
 					'taxonomy'           => $taxonomy,
@@ -268,7 +307,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				wp_list_categories( $args2 );
 				echo '</ul>';
 			}
-			echo $args['after_widget'];
+			echo isset( $args['after_widget'] ) ? $args['after_widget'] : '';
 		}
 	} // Class coder_taxonomy_term ends here
 
@@ -285,67 +324,71 @@ if ( ! function_exists( 'coder_taxonomy_term_widget' ) ) :
 	 * @return null
 	 */
 	function coder_taxonomy_term_widget() {
-		register_widget( 'coder_taxonomy_term' );
+		register_widget( 'Coder_Taxonomy_Term' );
 	}
 endif;
 add_action( 'widgets_init', 'coder_taxonomy_term_widget' );
 
-if ( ! function_exists( 'coder_taxonomy_term_widget_footer_assets' ) ) :
+if ( ! function_exists( 'coder_taxonomy_term_widget_register_assets' ) ) :
 	/**
-	 * Function to Register and load the widget
+	 * Registers the frontend script (enqueued only when a dropdown
+	 * instance of the widget actually renders).
 	 *
-	 * @since 2.0
-	 *
-	 * @param null
-	 * @return null
+	 * @since 2.3.6
 	 */
-	function coder_taxonomy_term_widget_footer_assets() {
-		?>
-		<script type="text/javascript">
-			jQuery(document).ready(function(){
-				jQuery('.coder_taxonomy').change(function(){
-					var taxonomy_term_id = jQuery(this).val();
-					var taxonomy = jQuery(this).next().val();
-					jQuery.ajax({
-						type: "POST",
-						url: "<?php echo admin_url( 'admin-ajax.php' ); ?>",
-						data: {
-							action: 'coder_taxonomy_term_widget_ajax',
-							taxonomy_term_id: taxonomy_term_id,
-							taxonomy: taxonomy
-						},
-						beforeSend: function(){
-							console.log('coder-taxonomy-term-widget ajax running')
-						},
-						success:function(response){
-							window.location.replace(response);
-						}
-					})
-				})
-			})
-		</script>
-		<?php
-		register_widget( 'coder_taxonomy_term' );
+	function coder_taxonomy_term_widget_register_assets() {
+		wp_register_script( 'taxonomy-term-widget', plugins_url( 'assets/js/taxonomy-term-widget.js', __FILE__ ), array( 'jquery' ), TAXONOMY_TERM_WIDGET_VERSION, true );
+		wp_localize_script(
+			'taxonomy-term-widget',
+			'taxonomyTermWidgetAjax',
+			array(
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+			)
+		);
 	}
 endif;
-add_action( 'wp_footer', 'coder_taxonomy_term_widget_footer_assets' );
-
-add_action( 'wp_ajax_coder_taxonomy_term_widget_ajax', 'coder_taxonomy_term_widget_ajax_callback' );
+add_action( 'wp_enqueue_scripts', 'coder_taxonomy_term_widget_register_assets' );
 
 if ( ! function_exists( 'coder_taxonomy_term_widget_ajax_callback' ) ) :
 	/**
 	 * Function to handle callback ajax
 	 *
-	 * @since 2.0
+	 * Responds JSON both ways: success carries the term URL, any
+	 * invalid/missing/non-scalar input is a 400 JSON error. Never
+	 * echoes a WP_Error (a PHP 8 fatal on the old plain-text path).
 	 *
-	 * @param null
-	 * @return null
+	 * @since 2.0
+	 * @since 2.3.6 Validated inputs, JSON responses.
 	 */
 	function coder_taxonomy_term_widget_ajax_callback() {
-		$taxonomy_term_id = $_POST['taxonomy_term_id'];
-		$taxonomy         = $_POST['taxonomy'];
-		echo get_term_link( (int) $taxonomy_term_id, $taxonomy );
-		exit;
+		$invalid = array(
+			'message' => __( 'Invalid term selection.', 'coder_taxonomy_term_domain' ),
+		);
+
+		// Non-scalar guard first: crafted array params must never reach
+		// sanitize_key()/absint() (PHP 8 TypeError on array values).
+		$raw_term_id = isset( $_POST['taxonomy_term_id'] ) && is_scalar( $_POST['taxonomy_term_id'] ) ? wp_unslash( $_POST['taxonomy_term_id'] ) : '';
+		$raw_taxonomy = isset( $_POST['taxonomy'] ) && is_scalar( $_POST['taxonomy'] ) ? wp_unslash( $_POST['taxonomy'] ) : '';
+
+		$taxonomy_term_id = absint( $raw_term_id );
+		$taxonomy         = sanitize_key( (string) $raw_taxonomy );
+
+		if ( ! $taxonomy_term_id || ! $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
+			wp_send_json_error( $invalid, 400 );
+		}
+
+		$term = get_term( $taxonomy_term_id, $taxonomy );
+		if ( ! $term || is_wp_error( $term ) ) {
+			wp_send_json_error( $invalid, 400 );
+		}
+
+		$term_link = get_term_link( $term->term_id, $taxonomy );
+		if ( ! $term_link || is_wp_error( $term_link ) ) {
+			wp_send_json_error( $invalid, 400 );
+		}
+
+		wp_send_json_success( esc_url_raw( $term_link ) );
 	}
 endif;
+add_action( 'wp_ajax_coder_taxonomy_term_widget_ajax', 'coder_taxonomy_term_widget_ajax_callback' );
 add_action( 'wp_ajax_nopriv_coder_taxonomy_term_widget_ajax', 'coder_taxonomy_term_widget_ajax_callback' );

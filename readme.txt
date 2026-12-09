@@ -1,11 +1,12 @@
 === Taxonomy Term Widget ===
 Contributors: addonspress, acmeit, codersantosh
 Tags: Categories widget, Terms Widget, Custom taxonomy widget, WordPress taxonomy term widget, taxonomy, terms, widget
-Requires at least: 3.0
-Tested up to: 6.7
-Stable tag: 2.3.5
+Requires at least: 6.5
+Requires PHP: 7.2
+Tested up to: 7.2
+Stable tag: 2.3.6
 License: GPLv3 or later
-License URI: http://www.gnu.org/licenses/gpl.html
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Add an advanced widget to your WordPress blog, like an extension of the Categories widget.
 
@@ -34,6 +35,14 @@ Have fun!!!
 1. Taxonomy Term Widget Admin Panel.
 
 == Changelog ==
+
+= 2.3.6 – 2026-12-09 =
+* Fixed: Widget rendering no longer emits PHP warnings on legacy or partial saved instances; all settings are normalized centrally (on save, in the admin form, and at render) with allowlisted taxonomy/order values and integer parent/exclude IDs.
+* Security: The dropdown AJAX endpoint now validates its inputs (non-scalar/missing/invalid values are rejected) and responds with JSON errors instead of failing with a fatal error on invalid terms.
+* Fixed: Dropdown script only loads when a dropdown widget is on the page, uses a delegated change handler, and no longer registers the widget a second time on every footer render.
+* Fixed: Duplicate HTML IDs when the widget is used more than once on a page; unescaped values in the admin form and frontend markup are now escaped.
+* Changed: Minimum requirements declared honestly — WordPress 6.5+ and PHP 7.2+ (previously declared as WordPress 3.0 with no PHP requirement). Sites on older versions should stay on 2.3.5. Tested up to WordPress 7.2.
+* Added: uninstall.php removes saved widget settings; GPLv3 license file included; plugin strings are now translatable with the domain loaded on plugins_loaded.
 
 = 2.3.5 – 2024-11-12 =
 * Updated : Latest version test
