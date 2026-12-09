@@ -12,7 +12,6 @@ Requires at least: 6.5
 Requires PHP: 7.2
 Text Domain: coder_taxonomy_term_domain
 Domain Path: /languages
-Copyright: Acme Information Technology
 */
 /*Make sure we don't expose any info if called directly*/
 if ( ! defined( 'ABSPATH' ) ) {
