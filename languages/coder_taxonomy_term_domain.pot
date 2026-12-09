@@ -1,0 +1,117 @@
+# Copyright (C) 2026 addonspress
+# This file is distributed under the GPLv3 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Taxonomy Term Widget 2.3.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/taxonomy-term-widget\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-09T12:11:54+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: coder_taxonomy_term_domain\n"
+
+#. Plugin Name of the plugin
+#: taxonomy-term-widget.php
+#: taxonomy-term-widget.php:51
+msgid "Taxonomy Term Widget"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: taxonomy-term-widget.php
+msgid "https://www.addonspress.com/wordpress-plugins/taxonomy-term-widget/"
+msgstr ""
+
+#. Description of the plugin
+#: taxonomy-term-widget.php
+msgid "Add an advanced widget to your WordPress blog,like an extension of the Categories widget"
+msgstr ""
+
+#. Author of the plugin
+#: taxonomy-term-widget.php
+msgid "addonspress"
+msgstr ""
+
+#. Author URI of the plugin
+#: taxonomy-term-widget.php
+msgid "https://www.addonspress.com/"
+msgstr ""
+
+#: taxonomy-term-widget.php:53
+msgid "Add advanced widget to your wordpress blog,like an extension of Categories widget"
+msgstr ""
+
+#: taxonomy-term-widget.php:147
+msgid "Enter title:"
+msgstr ""
+
+#: taxonomy-term-widget.php:151
+msgid "Select Taxonomy"
+msgstr ""
+
+#: taxonomy-term-widget.php:170
+msgid "Display as dropdown"
+msgstr ""
+
+#: taxonomy-term-widget.php:173
+msgid "Show post counts"
+msgstr ""
+
+#: taxonomy-term-widget.php:176
+msgid "Show hierarchy"
+msgstr ""
+
+#: taxonomy-term-widget.php:179
+msgid "Hide empty"
+msgstr ""
+
+#: taxonomy-term-widget.php:182
+msgid "Select Order By"
+msgstr ""
+
+#: taxonomy-term-widget.php:193
+msgid "Select Order"
+msgstr ""
+
+#: taxonomy-term-widget.php:204
+msgid "Enter parent term id ( Only display terms that are children of this ):"
+msgstr ""
+
+#: taxonomy-term-widget.php:205
+msgid "12"
+msgstr ""
+
+#: taxonomy-term-widget.php:207
+msgid "Left empty for show all terms, also make sure if the term have any child. For finding id, edit term, in the address bar you will see tag_ID=3 or others number, the number is id of any term."
+msgstr ""
+
+#: taxonomy-term-widget.php:210
+msgid "Enter comma separated id/ids to exclude:"
+msgstr ""
+
+#: taxonomy-term-widget.php:211
+msgid "1,25,9"
+msgstr ""
+
+#: taxonomy-term-widget.php:213
+msgid "Left empty for show all terms without excluding any"
+msgstr ""
+
+#: taxonomy-term-widget.php:216
+msgid "Enter first option value to display only if you have checked- Display as dropdown"
+msgstr ""
+
+#: taxonomy-term-widget.php:217
+msgid "Select option"
+msgstr ""
+
+#: taxonomy-term-widget.php:301
+msgid "No Terms"
+msgstr ""
+
+#: taxonomy-term-widget.php:365
+msgid "Invalid term selection."
+msgstr ""
