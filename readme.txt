@@ -4,7 +4,7 @@ Tags: Categories widget, Terms Widget, Custom taxonomy widget, WordPress taxonom
 Requires at least: 6.5
 Requires PHP: 7.2
 Tested up to: 7.2
-Stable tag: 2.3.6
+Stable tag: 2.3.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,6 +35,10 @@ Have fun!!!
 1. Taxonomy Term Widget Admin Panel.
 
 == Changelog ==
+
+= 2.3.7 – 2026-12-12 =
+* Fixed: Aligned the text domain with the plugin slug (`taxonomy-term-widget`) across the header, translation calls, and the POT filename.
+* Fixed: Escaped widget admin form field attributes; theme wrapper/title echoes annotated to match the core widget pattern.
 
 = 2.3.6 – 2026-12-09 =
 * Fixed: Widget rendering no longer emits PHP warnings on legacy or partial saved instances; all settings are normalized centrally (on save, in the admin form, and at render) with allowlisted taxonomy/order values and integer parent/exclude IDs.

@@ -3,14 +3,14 @@
 Plugin Name: Taxonomy Term Widget
 Plugin URI: https://www.addonspress.com/wordpress-plugins/taxonomy-term-widget/
 Description: Add an advanced widget to your WordPress blog,like an extension of the Categories widget
-Version: 2.3.6
+Version: 2.3.7
 Author: addonspress
 Author URI: https://www.addonspress.com/
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 6.5
 Requires PHP: 7.2
-Text Domain: coder_taxonomy_term_domain
+Text Domain: taxonomy-term-widget
 Domain Path: /languages
 */
 /*Make sure we don't expose any info if called directly*/
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'TAXONOMY_TERM_WIDGET_VERSION' ) ) {
-	define( 'TAXONOMY_TERM_WIDGET_VERSION', '2.3.6' );
+	define( 'TAXONOMY_TERM_WIDGET_VERSION', '2.3.7' );
 }
 
 if ( ! function_exists( 'coder_taxonomy_term_widget_load_textdomain' ) ) {
@@ -29,7 +29,7 @@ if ( ! function_exists( 'coder_taxonomy_term_widget_load_textdomain' ) ) {
 	 * @since 2.3.6
 	 */
 	function coder_taxonomy_term_widget_load_textdomain() {
-		load_plugin_textdomain( 'coder_taxonomy_term_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		load_plugin_textdomain( 'taxonomy-term-widget', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 }
 add_action( 'plugins_loaded', 'coder_taxonomy_term_widget_load_textdomain' );
@@ -47,9 +47,9 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 			/*Base ID of your widget*/
 				'taxonomy_term_widget',
 				/*Widget name will appear in UI*/
-				__( 'Taxonomy Term Widget', 'coder_taxonomy_term_domain' ),
+				__( 'Taxonomy Term Widget', 'taxonomy-term-widget' ),
 				/*Widget description*/
-				array( 'description' => __( 'Add advanced widget to your wordpress blog,like an extension of Categories widget', 'coder_taxonomy_term_domain' ) )
+				array( 'description' => __( 'Add advanced widget to your wordpress blog,like an extension of Categories widget', 'taxonomy-term-widget' ) )
 			);
 		}
 
@@ -143,12 +143,12 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 			/*Widget admin form*/
 			?>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php _e( 'Enter title:', 'coder_taxonomy_term_domain' ); ?></label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
+				<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>"><?php esc_html_e( 'Enter title:', 'taxonomy-term-widget' ); ?></label>
+				<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" />
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'taxonomy' ); ?>"><?php _e( 'Select Taxonomy', 'coder_taxonomy_term_domain' ); ?></label>
-				<select name="<?php echo $this->get_field_name( 'taxonomy' ); ?>" id="<?php echo $this->get_field_id( 'taxonomy' ); ?>" class="widefat">
+				<label for="<?php echo esc_attr( $this->get_field_id( 'taxonomy' ) ); ?>"><?php esc_html_e( 'Select Taxonomy', 'taxonomy-term-widget' ); ?></label>
+				<select name="<?php echo esc_attr( $this->get_field_name( 'taxonomy' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'taxonomy' ) ); ?>" class="widefat">
 					<?php
 					$args       = array(
 						'public' => true,
@@ -165,21 +165,21 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				</select>
 			</p>
 			<p>
-				<input id="<?php echo $this->get_field_id( 'tax_is_display_dropdown' ); ?>" name="<?php echo $this->get_field_name( 'tax_is_display_dropdown' ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_display_dropdown ); ?> />
-				<label for="<?php echo $this->get_field_id( 'tax_is_display_dropdown' ); ?>"><?php _e( 'Display as dropdown', 'coder_taxonomy_term_domain' ); ?></label><br>
+				<input id="<?php echo esc_attr( $this->get_field_id( 'tax_is_display_dropdown' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_is_display_dropdown' ) ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_display_dropdown ); ?> />
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_is_display_dropdown' ) ); ?>"><?php esc_html_e( 'Display as dropdown', 'taxonomy-term-widget' ); ?></label><br>
 
-				<input id="<?php echo $this->get_field_id( 'tax_is_show_posts_count' ); ?>" name="<?php echo $this->get_field_name( 'tax_is_show_posts_count' ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_show_posts_count ); ?> />
-				<label for="<?php echo $this->get_field_id( 'tax_is_show_posts_count' ); ?>"><?php _e( 'Show post counts', 'coder_taxonomy_term_domain' ); ?></label><br>
+				<input id="<?php echo esc_attr( $this->get_field_id( 'tax_is_show_posts_count' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_is_show_posts_count' ) ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_show_posts_count ); ?> />
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_is_show_posts_count' ) ); ?>"><?php esc_html_e( 'Show post counts', 'taxonomy-term-widget' ); ?></label><br>
 
-				<input id="<?php echo $this->get_field_id( 'tax_is_show_hierarchy' ); ?>" name="<?php echo $this->get_field_name( 'tax_is_show_hierarchy' ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_show_hierarchy ); ?> />
-				<label for="<?php echo $this->get_field_id( 'tax_is_show_hierarchy' ); ?>"><?php _e( 'Show hierarchy', 'coder_taxonomy_term_domain' ); ?></label><br>
+				<input id="<?php echo esc_attr( $this->get_field_id( 'tax_is_show_hierarchy' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_is_show_hierarchy' ) ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_is_show_hierarchy ); ?> />
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_is_show_hierarchy' ) ); ?>"><?php esc_html_e( 'Show hierarchy', 'taxonomy-term-widget' ); ?></label><br>
 
-				<input id="<?php echo $this->get_field_id( 'tax_hidempty' ); ?>" name="<?php echo $this->get_field_name( 'tax_hidempty' ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_hidempty ); ?> />
-				<label for="<?php echo $this->get_field_id( 'tax_hidempty' ); ?>"><?php _e( 'Hide empty', 'coder_taxonomy_term_domain' ); ?></label><br>
+				<input id="<?php echo esc_attr( $this->get_field_id( 'tax_hidempty' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_hidempty' ) ); ?>" type="checkbox" value="1" <?php checked( '1', $tax_hidempty ); ?> />
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_hidempty' ) ); ?>"><?php esc_html_e( 'Hide empty', 'taxonomy-term-widget' ); ?></label><br>
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'tax_orderby' ); ?>"><?php _e( 'Select Order By', 'coder_taxonomy_term_domain' ); ?></label>
-				<select name="<?php echo $this->get_field_name( 'tax_orderby' ); ?>" id="<?php echo $this->get_field_id( 'tax_orderby' ); ?>" class="widefat">
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_orderby' ) ); ?>"><?php esc_html_e( 'Select Order By', 'taxonomy-term-widget' ); ?></label>
+				<select name="<?php echo esc_attr( $this->get_field_name( 'tax_orderby' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'tax_orderby' ) ); ?>" class="widefat">
 					<?php
 					$options_orderby = array( 'ID', 'NAME', 'SLUG', 'COUNT' );
 					foreach ( $options_orderby as $option_orderby ) {
@@ -189,8 +189,8 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				</select>
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'tax_order' ); ?>"><?php _e( 'Select Order', 'coder_taxonomy_term_domain' ); ?></label>
-				<select name="<?php echo $this->get_field_name( 'tax_order' ); ?>" id="<?php echo $this->get_field_id( 'tax_order' ); ?>" class="widefat">
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_order' ) ); ?>"><?php esc_html_e( 'Select Order', 'taxonomy-term-widget' ); ?></label>
+				<select name="<?php echo esc_attr( $this->get_field_name( 'tax_order' ) ); ?>" id="<?php echo esc_attr( $this->get_field_id( 'tax_order' ) ); ?>" class="widefat">
 					<?php
 					$options_order = array( 'ASC', 'DESC' );
 					foreach ( $options_order as $option_order ) {
@@ -200,20 +200,20 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				</select>
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'child_of' ); ?>"><?php _e( 'Enter parent term id ( Only display terms that are children of this ):', 'coder_taxonomy_term_domain' ); ?></label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'child_of' ); ?>" name="<?php echo $this->get_field_name( 'child_of' ); ?>" type="text" value="<?php echo esc_attr( $child_of ); ?>" placeholder="<?php _e( '12', 'coder_taxonomy_term_domain' ); ?>"/>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'child_of' ) ); ?>"><?php esc_html_e( 'Enter parent term id ( Only display terms that are children of this ):', 'taxonomy-term-widget' ); ?></label>
+				<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'child_of' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'child_of' ) ); ?>" type="text" value="<?php echo esc_attr( $child_of ); ?>" placeholder="<?php esc_attr_e( '12', 'taxonomy-term-widget' ); ?>"/>
 				<br>
-				<small><?php esc_html_e( 'Left empty for show all terms, also make sure if the term have any child. For finding id, edit term, in the address bar you will see tag_ID=3 or others number, the number is id of any term.', 'coder_taxonomy_term_domain' ); ?></small>
+				<small><?php esc_html_e( 'Left empty for show all terms, also make sure if the term have any child. For finding id, edit term, in the address bar you will see tag_ID=3 or others number, the number is id of any term.', 'taxonomy-term-widget' ); ?></small>
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'tax_exclude' ); ?>"><?php _e( 'Enter comma separated id/ids to exclude:', 'coder_taxonomy_term_domain' ); ?></label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'tax_exclude' ); ?>" name="<?php echo $this->get_field_name( 'tax_exclude' ); ?>" type="text" value="<?php echo esc_attr( $tax_exclude ); ?>" placeholder="<?php _e( '1,25,9', 'coder_taxonomy_term_domain' ); ?>"/>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_exclude' ) ); ?>"><?php esc_html_e( 'Enter comma separated id/ids to exclude:', 'taxonomy-term-widget' ); ?></label>
+				<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'tax_exclude' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_exclude' ) ); ?>" type="text" value="<?php echo esc_attr( $tax_exclude ); ?>" placeholder="<?php esc_attr_e( '1,25,9', 'taxonomy-term-widget' ); ?>"/>
 				<br>
-				<small><?php esc_html_e( 'Left empty for show all terms without excluding any', 'coder_taxonomy_term_domain' ); ?></small>
+				<small><?php esc_html_e( 'Left empty for show all terms without excluding any', 'taxonomy-term-widget' ); ?></small>
 			</p>
 			<p>
-				<label for="<?php echo $this->get_field_id( 'tax_firstoption' ); ?>"><?php _e( 'Enter first option value to display only if you have checked- Display as dropdown', 'coder_taxonomy_term_domain' ); ?></label>
-				<input class="widefat" id="<?php echo $this->get_field_id( 'tax_firstoption' ); ?>" name="<?php echo $this->get_field_name( 'tax_firstoption' ); ?>" type="text" value="<?php echo esc_attr( $tax_firstoption ); ?>" placeholder="<?php _e( 'Select option', 'coder_taxonomy_term_domain' ); ?>"/>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'tax_firstoption' ) ); ?>"><?php esc_html_e( 'Enter first option value to display only if you have checked- Display as dropdown', 'taxonomy-term-widget' ); ?></label>
+				<input class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'tax_firstoption' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'tax_firstoption' ) ); ?>" type="text" value="<?php echo esc_attr( $tax_firstoption ); ?>" placeholder="<?php esc_attr_e( 'Select option', 'taxonomy-term-widget' ); ?>"/>
 			</p>
 			<?php
 		}
@@ -256,8 +256,10 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 			$tax_exclude             = $instance['tax_exclude'];
 			$tax_firstoption         = $instance['tax_firstoption'];
 			// before and after widget arguments are defined by themes
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-supplied widget wrapper markup (core pattern).
 			echo isset( $args['before_widget'] ) ? $args['before_widget'] : '';
 			if ( ! empty( $title ) ) {
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered widget title, echoed as in core widgets.
 				echo ( isset( $args['before_title'] ) ? $args['before_title'] : '' ) . $title . ( isset( $args['after_title'] ) ? $args['after_title'] : '' );
 			}
 			if ( '1' === $tax_is_display_dropdown ) {
@@ -297,7 +299,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 					'exclude'            => $tax_exclude,
 					'hierarchical'     => '1' === $tax_is_show_hierarchy ? 1 : 0,
 					'title_li'           => '',
-					'show_option_none'   => __( 'No Terms', 'coder_taxonomy_term_domain' ),
+					'show_option_none'   => __( 'No Terms', 'taxonomy-term-widget' ),
 					'number'             => null,
 					'echo'               => 1,
 					'taxonomy'           => $taxonomy,
@@ -306,6 +308,7 @@ if ( ! class_exists( 'Coder_Taxonomy_Term' ) ) {
 				wp_list_categories( $args2 );
 				echo '</ul>';
 			}
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Theme-supplied widget wrapper markup (core pattern).
 			echo isset( $args['after_widget'] ) ? $args['after_widget'] : '';
 		}
 	} // Class coder_taxonomy_term ends here
@@ -361,7 +364,7 @@ if ( ! function_exists( 'coder_taxonomy_term_widget_ajax_callback' ) ) :
 	 */
 	function coder_taxonomy_term_widget_ajax_callback() {
 		$invalid = array(
-			'message' => __( 'Invalid term selection.', 'coder_taxonomy_term_domain' ),
+			'message' => __( 'Invalid term selection.', 'taxonomy-term-widget' ),
 		);
 
 		// Non-scalar guard first: crafted array params must never reach
