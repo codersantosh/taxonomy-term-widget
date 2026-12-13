@@ -73,6 +73,9 @@ function esc_html__( $s, $d = null ) {
 function esc_html_e( $s, $d = null ) {
 	echo $s;
 }
+function esc_attr_e( $s, $d = null ) {
+	echo esc_attr( $s );
+}
 function esc_attr( $s ) {
 	return htmlspecialchars( is_scalar( $s ) ? (string) $s : '', ENT_QUOTES, 'UTF-8' );
 }
@@ -268,7 +271,7 @@ run_case(
 		check( array( 'Coder_Taxonomy_Term' ) === $GLOBALS['registered_widgets'], 'widgets_init: widget registered exactly once with proper class case' );
 
 		fire_hook( 'plugins_loaded' );
-		check( isset( $GLOBALS['textdomain_loads'][0] ) && 'coder_taxonomy_term_domain' === $GLOBALS['textdomain_loads'][0][0], 'textdomain: domain loaded' );
+		check( isset( $GLOBALS['textdomain_loads'][0] ) && 'taxonomy-term-widget' === $GLOBALS['textdomain_loads'][0][0], 'textdomain: domain loaded' );
 		check( false !== strpos( $GLOBALS['textdomain_loads'][0][1], '/languages' ), 'textdomain: languages path' );
 
 		fire_hook( 'wp_enqueue_scripts' );
@@ -277,7 +280,7 @@ run_case(
 		check( false !== strpos( $script['src'], 'assets/js/taxonomy-term-widget.js' ), 'assets: external js file' );
 		check( array( 'jquery' ) === $script['deps'], 'assets: jquery dependency declared' );
 		check( true === $script['footer'], 'assets: registered for footer' );
-		check( '2.3.6' === $script['ver'], 'assets: version is plugin version' );
+		check( '2.3.7' === $script['ver'], 'assets: version is plugin version' );
 		$loc = $GLOBALS['localized']['taxonomy-term-widget'] ?? null;
 		check( null !== $loc && 'taxonomyTermWidgetAjax' === $loc['name'], 'assets: ajax object localized' );
 		check( false !== strpos( $loc['data']['ajaxurl'], 'admin-ajax.php' ), 'assets: ajaxurl localized (not a frontend global)' );
@@ -470,8 +473,8 @@ run_case(
 		$stable = preg_match( '/^Stable tag: (.+)$/m', $readme, $m ) ? trim( $m[1] ) : '';
 		$section = substr( $readme, strpos( $readme, '== Changelog ==' ) );
 		$latest  = preg_match( '/^= ([0-9]+\.[0-9]+\.[0-9]+)[^\n]*=$/m', $section, $m ) ? $m[1] : '';
-		check( '2.3.6' === $header, "metadata: header 2.3.6 (got $header)" );
-		check( defined( 'TAXONOMY_TERM_WIDGET_VERSION' ) && '2.3.6' === TAXONOMY_TERM_WIDGET_VERSION, 'metadata: version constant matches' );
+		check( '2.3.7' === $header, "metadata: header 2.3.7 (got $header)" );
+		check( defined( 'TAXONOMY_TERM_WIDGET_VERSION' ) && '2.3.7' === TAXONOMY_TERM_WIDGET_VERSION, 'metadata: version constant matches' );
 		check( $stable === $header, 'metadata: Stable tag matches header' );
 		check( $latest === $header, 'metadata: newest changelog entry matches header' );
 		check( preg_match( '/^Requires PHP: 7\.2$/m', $readme ) === 1, 'metadata: readme Requires PHP 7.2' );
@@ -485,8 +488,8 @@ run_case(
 		check( false !== strpos( $js, ".on( 'change', '.coder_taxonomy'" ) || false !== strpos( $js, '.on( \'change\', \'.coder_taxonomy\'' ), 'js: delegated change handler' );
 		check( false !== strpos( $js, 'response.success' ), 'js: checks JSON success before redirect' );
 		check( false === strpos( $js, 'console.log' ), 'js: no console.log leftovers' );
-		$pot = file_exists( $root . '/languages/coder_taxonomy_term_domain.pot' ) ? file_get_contents( $root . '/languages/coder_taxonomy_term_domain.pot' ) : '';
-		check( false !== strpos( $pot, 'Project-Id-Version: Taxonomy Term Widget 2.3.6' ), 'metadata: POT regenerated for domain + version' );
+		$pot = file_exists( $root . '/languages/taxonomy-term-widget.pot' ) ? file_get_contents( $root . '/languages/taxonomy-term-widget.pot' ) : '';
+		check( false !== strpos( $pot, 'Project-Id-Version: Taxonomy Term Widget 2.3.7' ), 'metadata: POT regenerated for domain + version' );
 	}
 );
 
